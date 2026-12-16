@@ -1,7 +1,7 @@
 {
   "name": "nail-set-designer",
   "version": "1.0.0",
-  "description": "Design nail sets and save them to a database",
+  "description": "Design nail sets, save them to your account, and share them with the community",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
@@ -11,6 +11,8 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
-    "mongoose": "^8.9.0"
+    "mongoose": "^8.9.0",
+    "bcryptjs": "^3.0.3",
+    "jsonwebtoken": "^9.0.3"
   }
 }
