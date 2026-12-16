@@ -1,6 +1,7 @@
 // =============================================================
 // studio.js — the Create page
 // Builds the controls, updates the hand, and saves to the API.
+// Project 3: Save needs an account, Post to community, Export.
 // =============================================================
 
 // ---------- Options (match the wireframe) ----------
@@ -28,6 +29,8 @@ function defaultNails() {
 }
 let design = { name: "Name design", skinTone: SKIN_TONES[0], view: "one", nails: defaultNails() };
 let editing = "all"; // "all" or one finger, e.g. "index"
+let isPublic = false; // is this design on the Community page?
+let isMine = true; // false when you open someone else's community design
 
 const handSvg = document.getElementById("hand");
 const nameInput = document.getElementById("set-name");
@@ -180,8 +183,28 @@ document.getElementById("reset").addEventListener("click", async () => {
   update();
 });
 
+// ---------- SIGN IN CHECK ----------
+// Without an account, designs can't be saved or posted. Before going to the
+// sign in page, keep the design in this tab so it's still here afterwards.
+const DRAFT_KEY = "nsd-draft";
+async function needsSignIn(action) {
+  const user = await Auth.ready;
+  if (user) return false;
+  const ok = await showPopup({
+    title: `Sign in to ${action}`,
+    message: "Without an account, designs aren't saved to your profile and can't be posted. Your design will be waiting for you after you sign in.",
+    confirmText: "Sign in",
+  });
+  if (ok) {
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ design, setId: isMine ? setId : null })); } catch (e) { /* storage blocked */ }
+    location.href = Auth.signInUrl();
+  }
+  return true;
+}
+
 // ---------- SAVE: create (POST) or update (PUT) ----------
-document.getElementById("save").addEventListener("click", async () => {
+// Returns true when the design is saved.
+async function saveDesign() {
   statusText.textContent = "Saving…";
   try {
     const res = await fetch(setId ? `/api/sets/${setId}` : "/api/sets", {
@@ -191,16 +214,70 @@ document.getElementById("save").addEventListener("click", async () => {
     });
     if (!res.ok) throw new Error((await res.json()).error);
     const saved = await res.json();
+    const wasCopy = !isMine;
     if (!setId) {
       // Remember the ID so the next save updates instead of duplicating
       setId = saved._id;
       history.replaceState(null, "", `?id=${setId}`);
     }
-    statusText.textContent = "All changes saved";
+    isMine = true;
+    isPublic = saved.isPublic;
+    updatePostButton();
+    statusText.textContent = wasCopy ? "Saved a copy to your designs" : "All changes saved";
+    return true;
   } catch (err) {
     statusText.textContent = "Could not save: " + err.message;
+    return false;
   }
+}
+
+document.getElementById("save").addEventListener("click", async () => {
+  if (await needsSignIn("save")) return;
+  saveDesign();
 });
+
+// ---------- POST TO COMMUNITY / MAKE PRIVATE ----------
+const postBtn = document.getElementById("post");
+function updatePostButton() {
+  postBtn.textContent = isPublic ? "Make private" : "Post to community";
+}
+
+postBtn.addEventListener("click", async () => {
+  if (await needsSignIn("post")) return;
+  const user = await Auth.ready;
+
+  const ok = isPublic
+    ? await showPopup({
+        title: `Make "${design.name}" private?`,
+        message: "It will be taken off the Community page. Copies others already saved stay with them.",
+        confirmText: "Make private",
+      })
+    : await showPopup({
+        title: `Post "${design.name}" to Community?`,
+        message: "Anyone can view this design and save a copy. You can make it private again at any time; copies others already saved stay with them.",
+        note: `Posting as @${user.username} · shown on the design`,
+        confirmText: "Post publicly",
+      });
+  if (!ok) return;
+
+  // Save first, so the community sees the latest version
+  if (!(await saveDesign())) return;
+  const res = await fetch(`/api/sets/${setId}/visibility`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ isPublic: !isPublic }),
+  });
+  if (!res.ok) {
+    statusText.textContent = "Could not update the post. Try again.";
+    return;
+  }
+  isPublic = (await res.json()).isPublic;
+  updatePostButton();
+  statusText.textContent = isPublic ? "Posted to the community" : "Design is private again";
+});
+
+// ---------- EXPORT: download a picture (works without an account) ----------
+document.getElementById("export").addEventListener("click", () => openExport(design));
 
 // Older designs used different swatch colours, so map them to the new ones
 function matchSkinTone(tone) {
@@ -212,6 +289,20 @@ function matchSkinTone(tone) {
 
 // ---------- LOAD: open a saved design (?id=...) ----------
 async function loadDesign() {
+  // Coming back from the sign in page? Bring back the design you were making.
+  let draft = null;
+  try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY)); sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* none */ }
+  if (draft && draft.design) {
+    design = draft.design;
+    setId = draft.setId;
+    history.replaceState(null, "", setId ? `?id=${setId}` : location.pathname);
+    nameInput.value = design.name;
+    sizeTitle();
+    statusText.textContent = "Welcome back! Press Save to keep your design.";
+    update();
+    return;
+  }
+
   if (!setId) return;
   statusText.textContent = "Loading…";
   try {
@@ -224,9 +315,23 @@ async function loadDesign() {
       view: saved.view || "one",
       nails: saved.nails,
     };
+    isPublic = Boolean(saved.isPublic);
+    isMine = saved.mine;
+    if (!isMine) {
+      // Someone else's community design (or an old one from before accounts):
+      // saving makes your own copy instead of changing theirs.
+      setId = null;
+      isPublic = false;
+      history.replaceState(null, "", location.pathname);
+      statusText.textContent = saved.ownerName
+        ? `Design by @${saved.ownerName}. Save to keep your own copy.`
+        : "Save to keep your own copy.";
+    } else {
+      statusText.textContent = "All changes saved";
+    }
     nameInput.value = design.name;
     sizeTitle();
-    statusText.textContent = "All changes saved";
+    updatePostButton();
   } catch (err) {
     statusText.textContent = err.message;
     setId = null;

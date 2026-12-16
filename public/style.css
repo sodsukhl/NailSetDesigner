@@ -78,7 +78,7 @@ button { font: inherit; cursor: pointer; }
 .logo-dark { display: none; }
 :root[data-theme="dark"] .logo-light { display: none; }
 :root[data-theme="dark"] .logo-dark { display: block; }
-.nav-links { display: flex; align-items: center; gap: 48px; }
+.nav-links { display: flex; align-items: center; gap: 36px; margin-left: auto; }
 .nav-links a { color: var(--text); text-decoration: none; font-size: 18px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
 .nav-links a.active { color: var(--rose); text-decoration: underline; text-underline-offset: 4px; }
 
@@ -142,7 +142,7 @@ h1 { margin: 0; font-size: 30px; font-weight: 600; }
 .view-toggle button:hover { background: var(--mint); }
 .view-toggle button[aria-pressed="true"] { background: var(--lavender); color: var(--on-accent); }
 .skin-tones { position: absolute; right: 32px; bottom: 28px; }
-.reset-btn { position: absolute; left: 32px; bottom: 34px; } /* lines up with the middle of the skin tone circles */
+.canvas-actions { position: absolute; left: 32px; bottom: 34px; display: flex; gap: 10px; } /* Reset + Export, in line with the skin tones */
 .skin-tones p { margin: 0 0 10px; font-weight: 500; font-size: 15px; }
 
 .panel { padding: 24px 22px 22px; display: flex; flex-direction: column; }
@@ -208,17 +208,134 @@ h1 { margin: 0; font-size: 30px; font-weight: 600; }
 .popup-confirm.danger:hover { background: #a83b3b; }
 .popup button:focus-visible { outline: 3px solid var(--lavender); outline-offset: 2px; }
 
-/* ---------- Saved designs ---------- */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
-.design-card { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-.design-card svg { width: 100%; height: 210px; background: var(--preview-bg); border-radius: 4px; }
-.design-card h3 { margin: 4px 0 0; font-size: 18px; font-weight: 600; }
+/* ---------- Pop-up extras (Post note, Export) ---------- */
+.popup-note {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: -8px 0 24px; padding: 12px 14px; border-radius: 10px;
+  background: var(--preview-bg); color: var(--text); font-size: 14px;
+}
+:root[data-theme="dark"] .popup-note { background: #3a2f32; }
+.export { width: min(480px, calc(100vw - 32px)); text-align: left; }
+.export-preview {
+  height: 190px; border-radius: 10px; background: var(--preview-bg); margin-bottom: 18px;
+  display: flex; justify-content: center;
+}
+.export-preview svg { width: 100%; height: 100%; }
+/* Checkerboard = "this part will be see-through" */
+.export-preview.see-through {
+  background: repeating-conic-gradient(#f3e6e6 0 25%, #fff 0 50%) 0 0 / 18px 18px;
+}
+.export-group { border: none; padding: 0; margin: 0 0 16px; display: block; }
+.export-group legend, .export-group .legend {
+  display: block; margin-bottom: 8px; padding: 0;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rose);
+}
+.export-hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.export-error { margin: 0 0 10px; min-height: 1.2em; font-size: 14px; color: #c24848; }
+.pill:disabled { opacity: 0.4; cursor: not-allowed; background: var(--surface); }
+
+/* ---------- Text boxes (Sign in, Export file name) ---------- */
+.text-input {
+  width: 100%; height: 44px; padding: 0 14px;
+  font: inherit; font-size: 15px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.text-input:focus { outline: 3px solid var(--lavender); outline-offset: 0; border-color: #6e67e0; }
+
+/* ---------- Create page buttons ---------- */
+.foot-buttons { display: flex; gap: 12px; }
+.foot-buttons button { flex: 1; }
+.post-btn {
+  height: 48px; background: var(--surface); color: var(--text);
+  border: 1.5px solid var(--dark); border-radius: 999px; font-size: 18px; font-weight: 600;
+}
+.post-btn:hover { background: var(--mint); }
+.foot-buttons .save-btn { font-size: 18px; }
+
+/* ---------- Nav: Sign in button and Account menu ---------- */
+.account { position: relative; margin-left: 36px; }
+.signin-btn {
+  display: inline-flex; align-items: center; height: 38px; padding: 0 20px;
+  background: var(--dark); color: var(--on-dark) !important; border-radius: 999px;
+  font-size: 15px !important; font-weight: 600 !important;
+}
+.signin-btn:hover { filter: brightness(0.85); }
+.account-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 5px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 999px; font-size: 14px;
+}
+.account-btn:hover { background: var(--mint); }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--pink); color: #fff; font-weight: 700; font-size: 14px;
+}
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; min-width: 220px;
+  padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(120, 40, 60, 0.18);
+}
+.account-menu[hidden] { display: none; }
+.account-email { margin: 6px 10px 8px; font-size: 13px; color: var(--muted); word-break: break-all; }
+.account-menu a, .account-menu button {
+  display: block; width: 100%; padding: 10px; border: none; border-radius: 8px; background: none;
+  text-align: left; font-size: 15px !important; font-weight: 500; color: var(--text);
+}
+.account-menu a:hover, .account-menu button:hover { background: var(--mint); }
+
+/* ---------- Design cards (Saved + Community) ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px; }
+.design-card { padding: 14px; display: flex; flex-direction: column; gap: 6px; border-radius: 16px; }
+.design-card .preview { position: relative; background: var(--preview-bg); border-radius: 12px; }
+.design-card svg { display: block; width: 100%; height: 210px; }
+.badge {
+  position: absolute; top: 10px; left: 10px; z-index: 1;
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  background: #fff; color: #2b2a28; border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #aaa; }
+.badge.public::before { background: var(--pink); }
+.design-card h3 { margin: 8px 0 0; font-size: 20px; font-weight: 500; }
 .design-card .meta { margin: 0; font-size: 13px; color: var(--muted); }
-.design-card .actions { display: flex; gap: 8px; margin-top: 6px; }
-.design-card .actions a { flex: 1; }
-.design-card .open { width: 100%; height: 30px; background: var(--dark); color: var(--on-dark); border: none; border-radius: 999px; font-size: 13px; }
-.empty { padding: 40px; text-align: center; }
-.empty a { color: var(--rose); }
+.design-card .actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+}
+.design-card .actions .pill { height: 36px; width: 100%; min-width: 0; padding: 0 10px; white-space: nowrap; }
+.design-card .open {
+  display: grid; place-items: center; height: 36px; border-radius: 999px;
+  background: var(--dark); color: var(--on-dark); text-decoration: none; font-size: 13px; font-weight: 600;
+}
+.design-card .open:hover { filter: brightness(0.85); }
+.empty-card { padding: 24px; max-width: 360px; border-radius: 16px; }
+.empty-card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 500; }
+.empty-card p { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.dark-btn {
+  display: grid; place-items: center; height: 42px; border-radius: 999px;
+  background: var(--dark); color: var(--on-dark); text-decoration: none; font-weight: 600;
+}
+.dark-btn:hover { filter: brightness(0.85); }
+
+/* ---------- Sign in page ---------- */
+.auth-page { display: flex; justify-content: center; padding-top: 56px; }
+.auth-card { width: min(440px, 100%); padding: 32px; border-radius: 16px; display: flex; flex-direction: column; gap: 16px; }
+.auth-card .page-sub { margin: -8px 0 4px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+.field small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.field[hidden], .field small[hidden] { display: none; }
+.password-box { position: relative; }
+.password-box .text-input { padding-right: 70px; }
+.show-btn {
+  position: absolute; right: 6px; top: 6px; height: 32px; padding: 0 12px;
+  border: none; border-radius: 8px; background: transparent; color: var(--rose); font-size: 13px; font-weight: 600;
+}
+.show-btn:hover { background: var(--mint); }
+.form-error { margin: 0; min-height: 1.2em; font-size: 14px; color: #c24848; }
+:root[data-theme="dark"] .form-error, :root[data-theme="dark"] .export-error { color: #f59a94; }
+.auth-card .save-btn { font-size: 18px; }
+.auth-card .save-btn:disabled { opacity: 0.6; cursor: wait; }
+.auth-switch { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
+.link-btn { background: none; border: none; padding: 0; color: var(--rose); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.auth-note { margin: 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); text-align: center; }
 
 /* ---------- Phones and small screens ---------- */
 @media (max-width: 1000px) {
@@ -227,10 +344,11 @@ h1 { margin: 0; font-size: 30px; font-weight: 600; }
   .view-toggle { position: static; align-self: flex-end; margin: 16px 16px 0; }
   .canvas svg { position: static; width: 100%; height: auto; max-height: 520px; padding: 0 12px; }
   .skin-tones { position: static; padding: 8px 16px 12px; text-align: center; }
-  .reset-btn { position: static; order: 3; margin-bottom: 20px; } /* sits under the skin tones */
+  .canvas-actions { position: static; order: 3; margin-bottom: 20px; } /* sits under the skin tones */
   .nav { padding: 12px 16px; }
   .brand-logo { height: 36px; }
   .nav-links { gap: 18px; }
+  .account { margin-left: 18px; }
   .nav-links a { font-size: 15px; }
   main { padding: 20px 16px; }
 }
@@ -238,6 +356,13 @@ h1 { margin: 0; font-size: 30px; font-weight: 600; }
   .brand-logo { height: 28px; }
   .nav-links a { font-size: 14px; }
   .theme-label { display: none; }   /* just the switch on phones */
+  .account-name { display: none; }  /* just the letter circle on phones */
+  .signin-btn { padding: 0 14px; height: 34px; }
+  .foot-buttons { flex-direction: column; }
+  .foot-buttons button { flex: none; }
+  /* Row 1: logo + account. Row 2: links and the dark mode switch */
+  .account { order: 2; margin-left: auto; }
+  .nav-links { order: 3; }
   /* Logo on top, links and switch on a row underneath */
   .nav { flex-wrap: wrap; row-gap: 10px; }
   .nav-links { width: 100%; justify-content: space-between; gap: 14px; }

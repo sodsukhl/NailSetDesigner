@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | Nail Set Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <!-- Nav bar (built by common.js) -->
+  <nav class="nav" id="nav" data-page="signin"></nav>
+  <script src="common.js"></script>
+
+  <main class="auth-page">
+    <form class="card auth-card" id="auth-form" novalidate>
+      <h1 id="auth-title">Sign in</h1>
+      <p class="page-sub" id="auth-sub">Welcome back! Sign in to save and post your designs.</p>
+
+      <!-- Only shown when creating an account -->
+      <label class="field" id="username-field" hidden>
+        <span>Username</span>
+        <input class="text-input" type="text" id="username" autocomplete="username" maxlength="20"
+               placeholder="e.g. suki_nails" aria-describedby="username-help">
+        <small id="username-help">Shown on your community posts as @username.</small>
+      </label>
+
+      <label class="field">
+        <span>Email</span>
+        <input class="text-input" type="email" id="email" autocomplete="email" required>
+      </label>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-box">
+          <input class="text-input" type="password" id="password" autocomplete="current-password" required minlength="8">
+          <button type="button" class="show-btn" id="show-password" aria-pressed="false">Show</button>
+        </div>
+        <small id="password-help" hidden>At least 8 characters.</small>
+      </div>
+
+      <p class="form-error" id="form-error" role="alert"></p>
+      <button type="submit" class="save-btn" id="submit">Sign in</button>
+
+      <p class="auth-switch">
+        <span id="switch-text">New here?</span>
+        <button type="button" class="link-btn" id="switch-mode">Create an account</button>
+      </p>
+      <p class="auth-note">Without an account, designs aren't saved to your profile and can't be posted.</p>
+    </form>
+  </main>
+
+  <script src="signin.js"></script>
+</body>
+</html>

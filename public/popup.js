@@ -1,6 +1,6 @@
 // =============================================================
 // popup.js — a pop-up that matches the site (instead of the
-// browser's grey confirm box). Used by Reset and Delete.
+// browser's grey confirm box). Used by Reset, Delete, Post and Sign in.
 //
 // How to use it:
 //   const ok = await showPopup({
@@ -17,6 +17,7 @@
   dialog.innerHTML = `
     <h2 class="popup-title"></h2>
     <p class="popup-message"></p>
+    <p class="popup-note" hidden></p>
     <div class="popup-actions">
       <button type="button" class="pill popup-cancel">Cancel</button>
       <button type="button" class="popup-confirm"></button>
@@ -25,12 +26,16 @@
 
   const titleEl = dialog.querySelector(".popup-title");
   const messageEl = dialog.querySelector(".popup-message");
+  const noteEl = dialog.querySelector(".popup-note");
   const cancelBtn = dialog.querySelector(".popup-cancel");
   const confirmBtn = dialog.querySelector(".popup-confirm");
 
-  window.showPopup = function ({ title, message, confirmText = "OK", danger = false }) {
+  // note (optional): an extra highlighted line, e.g. "Posting as @suki"
+  window.showPopup = function ({ title, message, note = "", confirmText = "OK", danger = false }) {
     titleEl.textContent = title;
     messageEl.textContent = message;
+    noteEl.textContent = note;
+    noteEl.hidden = !note;
     confirmBtn.textContent = confirmText;
     confirmBtn.classList.toggle("danger", danger);
 
