@@ -40,6 +40,13 @@ const nailSetSchema = new mongoose.Schema(
     skinTone: { type: String, default: "#fbcb9d" },
     view: { type: String, enum: ["one", "both"], default: "one" }, // one hand or both
     nails: [nailSchema],
+
+    // ----- Added in Project 3 -----
+    // Who made this design (links to a User). Only they can edit it.
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", index: true },
+    // true = shown on the Community page for everyone to see
+    isPublic: { type: Boolean, default: false },
+    postedAt: { type: Date }, // when it was last posted to the community
   },
   { timestamps: true } // adds createdAt and updatedAt automatically
 );
